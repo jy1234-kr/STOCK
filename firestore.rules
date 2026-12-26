@@ -1,0 +1,112 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidPlayerId(id) {
+      return id is string && id.size() >= 16 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidLeaderboardEntry(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'nickname',
+          'difficulty',
+          'initialCapital',
+          'totalEquity',
+          'returnPct',
+          'tradesCount',
+          'winRate',
+          'tradingDays',
+          'isPublic',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'nickname',
+          'difficulty',
+          'initialCapital',
+          'totalEquity',
+          'returnPct',
+          'tradesCount',
+          'winRate',
+          'tradingDays',
+          'isPublic',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidPlayerId(data.userId)
+        && data.userId == userId
+        && data.nickname is string
+        && data.nickname.size() >= 2
+        && data.nickname.size() <= 16
+        && data.difficulty is string
+        && data.difficulty in ['소액', '기본', '기관']
+        && data.initialCapital is number
+        && data.initialCapital in [10000000, 100000000, 1000000000]
+        && data.totalEquity is number
+        && data.totalEquity >= 0
+        && data.totalEquity <= 100000000000000
+        && data.returnPct is number
+        && data.returnPct >= -100
+        && data.returnPct <= 1000000
+        && data.tradesCount is int
+        && data.tradesCount >= 0
+        && data.tradesCount <= 100000
+        && data.winRate is number
+        && data.winRate >= 0
+        && data.winRate <= 100
+        && data.tradingDays is int
+        && data.tradingDays >= 0
+        && data.tradingDays <= 100000
+        && data.isPublic is bool
+        && data.isPublic == true
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /leaderboard/{userId} {
+      // No Google login required: identified by client-side persistent IndexedDB playerId.
+      // Strict schema, boundary, immutable field, and server-timestamp enforcement applied.
+      allow get: if isValidPlayerId(userId);
+      allow list: if existing().isPublic == true;
+
+      allow create: if isValidPlayerId(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidPlayerId(userId)
+        && isValidLeaderboardEntry(incoming(), userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nickname',
+          'difficulty',
+          'initialCapital',
+          'totalEquity',
+          'returnPct',
+          'tradesCount',
+          'winRate',
+          'tradingDays',
+          'isPublic',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidPlayerId(userId);
+    }
+  }
+}

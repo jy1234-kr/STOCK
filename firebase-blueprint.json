@@ -1,0 +1,89 @@
+{
+  "entities": {
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public stock game player ranking record identified by persistent IndexedDB player code (strictly no PII).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique client player code persisted in IndexedDB."
+        },
+        "nickname": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16,
+          "description": "Public player display nickname."
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["소액", "기본", "기관"],
+          "description": "Starting capital tier."
+        },
+        "initialCapital": {
+          "type": "number",
+          "description": "Starting capital in KRW."
+        },
+        "totalEquity": {
+          "type": "number",
+          "description": "Current total net equity in KRW."
+        },
+        "returnPct": {
+          "type": "number",
+          "description": "Total return percentage."
+        },
+        "tradesCount": {
+          "type": "integer",
+          "description": "Total executed trades."
+        },
+        "winRate": {
+          "type": "number",
+          "description": "Closing trade win rate percentage (0-100)."
+        },
+        "tradingDays": {
+          "type": "integer",
+          "description": "Number of simulated trading days played."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether the entry is publicly visible on the leaderboard."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "nickname",
+        "difficulty",
+        "initialCapital",
+        "totalEquity",
+        "returnPct",
+        "tradesCount",
+        "winRate",
+        "tradingDays",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/leaderboard/{userId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Public player leaderboard entries keyed by persistent IndexedDB player code (no login, no PII)."
+    }
+  }
+}

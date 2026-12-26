@@ -1,0 +1,6 @@
+{
+  "name": "코스모스 모의거래소",
+  "description": "실제 금융체계(호가 단위, 상하한가, 거래세, 신용거래, 공매도, 기준금리, 환율, 실적·배당 이벤트)와 전문 캔들스틱 차트 분석 도구를 갖춘 주식 시장 시뮬레이션 게임",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
